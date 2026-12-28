@@ -8,82 +8,88 @@
     <script src="/js/app.js" defer></script>
   </head>
   <body>
-    <header>
-      <div class="wrap row">
-        <strong><span class="logo">✓</span> TaskFlow</strong
-        ><span id="api">API • Menunggu</span>
-      </div>
-    </header>
-    <main class="wrap">
-      <div class="row intro">
-        <div><h1>Agenda kuliah</h1><p class="owner">Yohanes Risky Putra Helben Mbira · 42530014</p></div>
-        <time></time>
-      </div>
-      <section class="stats" aria-label="Ringkasan semua tugas">
-        <div>Semua tugas<b id="total">–</b></div>
-        <div>Tugas aktif<b id="active">–</b></div>
-        <div>Selesai<b id="done">–</b></div>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <h1>TaskFlow</h1>
+          <p>Pengelola Tugas Kuliah • Full-Stack RESTful API &amp; Fetch API</p>
+          <p>Yohanes Risky Putra Helben Mbira · 42530014</p>
+        </div>
+        <span id="api" role="status">API: Menunggu</span>
+      </header>
+      <section class="stats-grid" aria-label="Ringkasan semua tugas">
+        <div class="stat-card">Total Tugas<strong id="total">–</strong></div>
+        <div class="stat-card">Aktif<strong id="active">–</strong></div>
+        <div class="stat-card">Selesai<strong id="done">–</strong></div>
+        <div class="stat-card">Progres<strong id="progress">–</strong></div>
       </section>
-      <div class="layout">
+      <section class="card">
+        <h2 id="form-title">Tambah Tugas Baru</h2>
         <form id="task-form">
-          <h2 id="form-title">Tambah tugas</h2>
-          <label
-            >Judul tugas<input
-              name="title"
-              required
-              maxlength="150"
-              placeholder="Contoh: Laporan jaringan"
-          /></label>
-          <label
-            >Kategori<select name="category">
-              <option>Kuliah</option>
-              <option>Praktikum</option>
-              <option>Proyek UAS</option>
-              <option>Pribadi</option>
-            </select></label
-          >
-          <label
-            >Prioritas<select name="priority">
-              <option>Tinggi</option>
-              <option selected>Sedang</option>
-              <option>Rendah</option>
-            </select></label
-          >
-          <label
-            >Tenggat (opsional)<input
-              type="date"
-              name="due_date"
-              min="1000-01-01"
-              max="9999-12-31"
-          /></label>
-          <button class="primary" id="save">+ Tambah tugas</button>
-          <button type="button" id="cancel" hidden>Batal edit</button>
+          <div class="form-row">
+            <label class="wide"
+              >Judul Tugas *<input
+                name="title"
+                required
+                maxlength="150"
+                placeholder="Contoh: Kerjakan endpoint DELETE API..."
+                aria-describedby="title-error"
+            /></label>
+            <label
+              >Kategori<select name="category">
+                <option>Kuliah</option>
+                <option>Praktikum</option>
+                <option>Proyek UAS</option>
+                <option>Pribadi</option>
+              </select></label
+            >
+          </div>
+          <small id="title-error" role="alert"></small>
+          <div class="form-row">
+            <label
+              >Prioritas<select name="priority">
+                <option>Tinggi</option>
+                <option selected>Sedang</option>
+                <option>Rendah</option>
+              </select></label
+            >
+            <label
+              >Tenggat Waktu (Opsional)<input
+                name="due_date"
+                type="date"
+                min="1000-01-01"
+                max="9999-12-31"
+            /></label>
+            <div class="form-actions">
+              <button id="save" type="submit">Simpan Tugas</button
+              ><button id="cancel" type="button" hidden>Batal Edit</button>
+            </div>
+          </div>
         </form>
-        <section class="list">
-          <h2>Daftar tugas</h2>
-          <input
-            id="search"
-            type="search"
-            placeholder="Cari judul atau kategori…"
-            aria-label="Cari tugas"
-          />
-          <nav aria-label="Filter status">
-            <button data-status="all" aria-pressed="true">Semua</button
-            ><button data-status="active" aria-pressed="false">Aktif</button
-            ><button data-status="done" aria-pressed="false">Selesai</button>
-          </nav>
-          <div id="state" role="status">Menunggu data…</div>
-          <ul id="task-list"></ul>
-        </section>
-      </div>
+      </section>
+      <section class="toolbar" aria-label="Pencarian dan filter">
+        <input
+          type="search"
+          id="search"
+          placeholder="Cari judul atau kategori tugas..."
+          aria-label="Cari tugas"
+        />
+        <nav aria-label="Filter status">
+          <button data-status="all" aria-pressed="true">Semua</button>
+          <button data-status="active" aria-pressed="false">Aktif</button>
+          <button data-status="done" aria-pressed="false">Selesai</button>
+        </nav>
+      </section>
+      <div id="state" role="status">Menunggu data…</div>
+      <ul id="task-list" aria-label="Daftar tugas"></ul>
     </main>
     <dialog aria-labelledby="question">
-      <h2 id="question">Hapus tugas?</h2>
+      <h2 id="question">Hapus Tugas?</h2>
       <p id="target"></p>
       <p>Tugas yang dihapus tidak dapat dikembalikan.</p>
-      <div class="row">
+      <div class="modal-actions">
         <button id="back" autofocus>Batal</button
-        ><button id="remove" class="danger">Ya, hapus</button>
+        ><button id="remove">Ya, Hapus</button>
       </div>
     </dialog>
     <div id="toast" role="status" hidden></div>

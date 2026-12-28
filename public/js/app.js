@@ -10,10 +10,6 @@ let filter = "all",
   latestRequestId = 0,
   searchTimer,
   toastTimer;
-$("time").textContent = new Date().toLocaleDateString("id-ID", {
-  dateStyle: "full",
-});
-
 function element(tag, text, cls) {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -72,27 +68,26 @@ function renderTasks(tasks) {
     const tags = element("div", "", "tags");
     tags.append(
       element("span", task.category),
-      element("span", task.priority, task.priority === "Tinggi" ? "high" : ""),
+      element(
+        "span",
+        task.priority,
+        { Tinggi: "high", Sedang: "medium", Rendah: "low" }[task.priority],
+      ),
     );
     if (task.due_date) {
-      tags.append(
-        element(
-          "span",
-          "Tenggat " + task.due_date.split("-").reverse().join("/"),
-        ),
-      );
+      tags.append(element("span", "Tenggat: " + task.due_date));
       if (!check.checked && task.due_date < today) {
         item.classList.add("overdue");
         tags.append(element("span", "Terlambat", "late"));
       }
     }
     info.append(element("div", task.title, "title"), tags);
-    item.append(
-      check,
-      info,
+    const actions = element("div", "", "task-actions");
+    actions.append(
       element("button", "Edit", "edit"),
       element("button", "Hapus", "delete"),
     );
+    item.append(check, info, actions);
     fragment.append(item);
   }
   list.replaceChildren(fragment);
@@ -101,7 +96,9 @@ async function loadTasks() {
   const id = ++latestRequestId;
   state.hidden = false;
   state.className = "loading";
-  state.textContent = "Memuat tugas…";
+  state.replaceChildren();
+  for (let i = 0; i < 3; i++) state.append(element("div", "", "skeleton-bar"));
+  state.append(element("p", "Memuat tugas…"));
   list.replaceChildren();
   try {
     const params = new URLSearchParams({
@@ -113,6 +110,9 @@ async function loadTasks() {
     connection(true);
     for (const key of ["total", "active", "done"])
       $("#" + key).textContent = result.summary[key];
+    const { total, done } = result.summary;
+    $("#progress").textContent =
+      (total ? Math.round((100 * done) / total) : 0) + "%";
     state.className = "";
     state.hidden = result.data.length > 0;
     state.textContent = state.hidden
@@ -129,11 +129,23 @@ async function loadTasks() {
     state.append(retry);
   }
 }
+const titleInput = form.elements.namedItem("title");
+function titleError(message = "") {
+  titleInput.setAttribute("aria-invalid", String(Boolean(message)));
+  $("#title-error").textContent = message;
+}
+titleInput.oninput = () => titleError();
+titleInput.oninvalid = (e) => {
+  e.preventDefault();
+  titleError("Judul tugas wajib diisi.");
+  titleInput.focus();
+};
 function reset() {
+  titleError();
   form.reset();
   editId = null;
-  $("#form-title").textContent = "Tambah tugas";
-  $("#save").textContent = "+ Tambah tugas";
+  $("#form-title").textContent = "Tambah Tugas Baru";
+  $("#save").textContent = "Simpan Tugas";
   $("#cancel").hidden = true;
 }
 $("#cancel").onclick = reset;
@@ -141,7 +153,11 @@ form.onsubmit = async (event) => {
   event.preventDefault();
   if ($("#save").disabled) return;
   const data = Object.fromEntries(new FormData(form));
-  if (!data.title.trim()) return toast("Judul tidak boleh kosong.", true);
+  if (!data.title.trim()) {
+    titleError("Judul tugas wajib diisi.");
+    titleInput.focus();
+    return;
+  }
   $("#save").disabled = true;
   $("#cancel").disabled = true;
   try {
@@ -179,11 +195,12 @@ list.onclick = async (event) => {
   try {
     const { data } = await request("/" + id);
     if (!item.isConnected) return;
+    titleError();
     editId = id;
     for (const key of ["title", "category", "priority", "due_date"])
       form.elements.namedItem(key).value = data[key] ?? "";
-    $("#form-title").textContent = "Edit tugas";
-    $("#save").textContent = "Simpan perubahan";
+    $("#form-title").textContent = "Edit Tugas";
+    $("#save").textContent = "Simpan Perubahan";
     $("#cancel").hidden = false;
     form.elements.namedItem("title").focus();
   } catch (err) {
